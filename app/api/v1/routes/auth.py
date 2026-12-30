@@ -7,8 +7,7 @@ from sqlalchemy import select
 from app.security import(
     get_password_hash, 
     verify_password,
-    create_access_token,
-    verify_access_token
+    create_access_token
 )
 
 auth_router = APIRouter(prefix="/api/v1/auth", tags=["Auth"])
