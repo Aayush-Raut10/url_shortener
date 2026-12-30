@@ -6,7 +6,7 @@ from app.models import User, ShortLink
 from app.database import get_db
 from app.security import get_current_user
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from sqlalchemy import select, update
 
 link_router = APIRouter(tags=["short links"])
 
@@ -59,9 +59,16 @@ async def redirect_to_original_url(
 
     if db_link is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Link not Found")
+
+    
     original_url = db_link.original_url
 
-    db_link.clicks += 1
-    await db.commit()
+    await db.execute(
+        update(ShortLink)
+        .where(ShortLink.id == db_link.id)
+        .values(clicks=ShortLink.clicks + 1)
+    )
 
+    await db.commit()
+    
     return RedirectResponse(url=original_url, status_code=status.HTTP_307_TEMPORARY_REDIRECT)
