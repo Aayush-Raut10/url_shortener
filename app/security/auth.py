@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta, timezone
 from fastapi import Depends, HTTPException, status
-from fastapi.security import OAuth2PasswordBearer
+from fastapi.security import APIKeyCookie
 from sqlalchemy.ext.asyncio import AsyncSession
 from pwdlib import PasswordHash
 from app.database import get_db
@@ -9,8 +9,7 @@ from app.models import User
 import jwt
 
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
-
+cookie_scheme = APIKeyCookie(name="access_token")
 
 def get_password_hash(plain_password: str) ->str:
     return PasswordHash.recommended().hash(plain_password)
@@ -37,7 +36,7 @@ def verify_access_token(token: str):
 
 
 async def get_current_user(
-    token: str = Depends(oauth2_scheme),
+    token: str = Depends(cookie_scheme),
     db: AsyncSession = Depends(get_db),
 ) -> User:
     
