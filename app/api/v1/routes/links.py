@@ -8,10 +8,10 @@ from app.security import get_current_user
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
-link_router = APIRouter(prefix="/api/v1/links", tags=["short links"])
+link_router = APIRouter(tags=["short links"])
 
 
-@link_router.post("", response_model=LinkOut, status_code=status.HTTP_201_CREATED)
+@link_router.post("/api/v1/links", response_model=LinkOut, status_code=status.HTTP_201_CREATED)
 async def create_short_link(
     payload: LinkCreate,
     db: AsyncSession = Depends(get_db),
@@ -32,7 +32,7 @@ async def create_short_link(
     return new_short_link
 
 
-@link_router.get("", response_model=list[LinkOut], status_code=status.HTTP_200_OK)
+@link_router.get("/api/v1/links", response_model=list[LinkOut], status_code=status.HTTP_200_OK)
 async def list_all_links(
     current_user: User = Depends(get_current_user), 
     db: AsyncSession = Depends(get_db)
